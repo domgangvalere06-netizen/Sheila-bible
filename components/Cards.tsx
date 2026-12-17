@@ -66,7 +66,7 @@ export function PassageCard(props: {
   variant?: "anchor" | "plain";
   speaker?: Speaker;
 }) {
-  const { passage: p, variant = "plain" } = props;
+  const { passage: p, variant = "plain" } = props;\n  const fr = props.uiLang === "fr";
   const { copied, copy } = useCopy();
   const borrowed = p.verses.some((v) => v.fromTranslation);
   const multi = p.verses.length > 1;
@@ -127,43 +127,43 @@ export function PassageCard(props: {
           {props.speaker && (
             <SpeakButton id={`p-${p.key}-${p.translation}`} text={passageSpeech(p)} lang={TRANSLATIONS[p.translation].lang} {...props.speaker} />
           )}
-          <IconButton label={copied ? "Copied" : "Copy verse"} onClick={() => copy(`"${p.verses.map((v) => v.text).join(" ")}" ${p.reference} (${p.translation})`)}>
+          <IconButton label={copied ? (fr ? "Copié" : "Copied") : fr ? "Copier le verset" : "Copy verse"} onClick={() => copy(`"${p.verses.map((v) => v.text).join(" ")}" ${p.reference} (${p.translation})`)}>
             {copied ? <CheckIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
           </IconButton>
-          <IconButton label={record.bookmarked ? "Remove bookmark" : "Bookmark verse"} active={record.bookmarked} onClick={() => updateRecord({ bookmarked: !record.bookmarked })}>
+          <IconButton label={record.bookmarked ? (fr ? "Retirer des favoris" : "Remove bookmark") : fr ? "Ajouter aux favoris" : "Bookmark verse"} active={record.bookmarked} onClick={() => updateRecord({ bookmarked: !record.bookmarked })}>
             <span aria-hidden="true">{record.bookmarked ? "★" : "☆"}</span>
-            <span>{record.bookmarked ? "Saved" : "Save"}</span>
+            <span>{record.bookmarked ? (fr ? "Enregistré" : "Saved") : fr ? "Enregistrer" : "Save"}</span>
           </IconButton>
-          <IconButton label={studyOpen ? "Close study tools" : "Open study tools"} active={studyOpen} onClick={() => setStudyOpen((open) => !open)}>
-            <span aria-hidden="true">✎</span><span>Study</span>
+          <IconButton label={studyOpen ? (fr ? "Fermer les outils d’étude" : "Close study tools") : fr ? "Ouvrir les outils d’étude" : "Open study tools"} active={studyOpen} onClick={() => setStudyOpen((open) => !open)}>
+            <span aria-hidden="true">✎</span><span>{fr ? "Étudier" : "Study"}</span>
           </IconButton>
         </span>
       </figcaption>
       {studyOpen && (
         <div className="mt-4 space-y-3 rounded-xl border border-line bg-surface-2 p-3">
-          <label className="block text-sm font-medium text-ink" htmlFor={`highlight-${p.key}`}>Highlight</label>
+          <label className="block text-sm font-medium text-ink" htmlFor={`highlight-${p.key}`}>{fr ? "Surlignage" : "Highlight"}</label>
           <select
             id={`highlight-${p.key}`}
             value={record.highlight}
             onChange={(event) => updateRecord({ highlight: event.target.value as StudyRecord["highlight"] })}
             className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink"
           >
-            <option value="">No highlight</option>
-            <option value="yellow">Yellow · Important</option>
-            <option value="green">Green · Encouragement</option>
-            <option value="blue">Blue · Promise</option>
-            <option value="pink">Pink · Prayer</option>
+            <option value="">{fr ? "Aucun surlignage" : "No highlight"}</option>
+            <option value="yellow">{fr ? "Jaune · Important" : "Yellow · Important"}</option>
+            <option value="green">{fr ? "Vert · Encouragement" : "Green · Encouragement"}</option>
+            <option value="blue">{fr ? "Bleu · Promesse" : "Blue · Promise"}</option>
+            <option value="pink">{fr ? "Rose · Prière" : "Pink · Prayer"}</option>
           </select>
-          <label className="block text-sm font-medium text-ink" htmlFor={`note-${p.key}`}>My study note</label>
+          <label className="block text-sm font-medium text-ink" htmlFor={`note-${p.key}`}>{fr ? "Ma note d’étude" : "My study note"}</label>
           <textarea
             id={`note-${p.key}`}
             value={record.note}
             onChange={(event) => updateRecord({ note: event.target.value })}
             rows={3}
-            placeholder="Write what this passage means to you…"
+            placeholder={fr ? "Écris ce que ce passage signifie pour toi…" : "Write what this passage means to you…"}
             className="w-full resize-y rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-accent"
           />
-          <p className="text-xs text-muted">Your bookmark, highlight and note are saved on this device only.</p>
+          <p className="text-xs text-muted">{fr ? "Tes favoris, surlignages et notes sont enregistrés uniquement sur cet appareil." : "Your bookmark, highlight and note are saved on this device only."}</p>
         </div>
       )}
       {p.reason && <p className="mt-2 text-sm leading-relaxed text-muted">{p.reason}</p>}
