@@ -101,7 +101,7 @@ export function StudyLibrary({ onBack, uiLang }: { onBack: () => void; uiLang: U
         </button>
         <input ref={backupInput} type="file" accept=".json,application/json" className="hidden" onChange={(event) => void importBackup(event.target.files?.[0])} />
         <p className="basis-full text-xs leading-relaxed text-muted">
-          {fr ? "L’importation fusionne les données et conserve les notes les plus récentes. Elle ne remplace pas toute ta bibliothèque." : "Import merges data and keeps the newest notes. It does not replace your entire library."}
+          {fr ? "L’importation fusionne les données et conserve les notes les plus récentes. La sauvegarde JSON contient tes notes en clair : garde ce fichier dans un endroit privé." : "Import merges data and keeps the newest notes. The JSON backup contains readable notes: keep the file somewhere private."}
         </p>
         {backupMessage && <p className="basis-full text-xs font-medium text-accent" role="status">{backupMessage}</p>}
       </div>
