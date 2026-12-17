@@ -1,5 +1,6 @@
 "use client";
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
+import { readStudyRecord, writeStudyRecord, type StudyRecord } from "@/lib/study";
 import type { CrisisResources, Lang, Passage, TranslationId } from "@/lib/types";
 import { TRANSLATIONS } from "@/lib/types";
 import { findReferences } from "@/lib/bible/reference";
@@ -64,18 +65,55 @@ export function PassageCard(props: {
   passage: Passage;
   variant?: "anchor" | "plain";
   speaker?: Speaker;
+  uiLang?: "en" | "fr";
 }) {
   const { passage: p, variant = "plain" } = props;
+  const fr = props.uiLang === "fr";
   const { copied, copy } = useCopy();
   const borrowed = p.verses.some((v) => v.fromTranslation);
   const multi = p.verses.length > 1;
+  const [record, setRecord] = useState<StudyRecord>({
+    id: `${p.key}:${p.translation}`,
+    reference: p.reference,
+    translation: p.translation,
+    text: p.verses.map((v) => v.text).join(" "),
+    bookmarked: false,
+    highlight: "",
+    note: "",
+    updatedAt: 0,
+  });
+  const [studyOpen, setStudyOpen] = useState(false);
+
+  useEffect(() => {
+    setRecord(readStudyRecord(p.key, p.translation, {
+      id: `${p.key}:${p.translation}`,
+      reference: p.reference,
+      translation: p.translation,
+      text: p.verses.map((v) => v.text).join(" "),
+      bookmarked: false,
+      highlight: "",
+      note: "",
+      updatedAt: 0,
+    }));
+  }, [p.key, p.translation, p.reference, p.verses]);
+
+  const updateRecord = (patch: Partial<StudyRecord>) => {
+    setRecord((current) => {
+      const next = { ...current, ...patch, updatedAt: Date.now() };
+      writeStudyRecord(p.key, p.translation, next);
+      return next;
+    });
+  };
+
   return (
     <figure
       className={`rounded-2xl border p-5 ${
         variant === "anchor" ? "border-accent/40 bg-accent-soft/40" : "border-line bg-surface"
       }`}
     >
-      <blockquote className="font-serif text-[1.15rem] leading-relaxed text-ink">
+      <blockquote className={`rounded-lg font-serif text-[1.15rem] leading-relaxed text-ink ${
+        record.highlight ? `study-highlight-${record.highlight}` : ""
+      }`}>
         {p.verses.map((v) => (
           <Fragment key={v.verse}>
             {multi && <sup className="mr-1 font-sans text-[0.65rem] font-semibold text-accent">{v.verse}</sup>}
@@ -87,20 +125,55 @@ export function PassageCard(props: {
         <span className="text-sm font-semibold tracking-wide text-accent">
           {p.reference} <span className="font-normal text-muted">· {p.translation}</span>
         </span>
-        <span className="flex items-center gap-1">
+        <span className="flex flex-wrap items-center gap-1">
           {props.speaker && (
             <SpeakButton id={`p-${p.key}-${p.translation}`} text={passageSpeech(p)} lang={TRANSLATIONS[p.translation].lang} {...props.speaker} />
           )}
-          <IconButton label="Copy verse" onClick={() => copy(`"${p.verses.map((v) => v.text).join(" ")}" ${p.reference} (${p.translation})`)}>
+          <IconButton label={copied ? (fr ? "Copié" : "Copied") : fr ? "Copier le verset" : "Copy verse"} onClick={() => copy(`"${p.verses.map((v) => v.text).join(" ")}" ${p.reference} (${p.translation})`)}>
             {copied ? <CheckIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
+          </IconButton>
+          <IconButton label={record.bookmarked ? (fr ? "Retirer des favoris" : "Remove bookmark") : fr ? "Ajouter aux favoris" : "Bookmark verse"} active={record.bookmarked} onClick={() => updateRecord({ bookmarked: !record.bookmarked })}>
+            <span aria-hidden="true">{record.bookmarked ? "★" : "☆"}</span>
+            <span>{record.bookmarked ? (fr ? "Enregistré" : "Saved") : fr ? "Enregistrer" : "Save"}</span>
+          </IconButton>
+          <IconButton label={studyOpen ? (fr ? "Fermer les outils d’étude" : "Close study tools") : fr ? "Ouvrir les outils d’étude" : "Open study tools"} active={studyOpen} onClick={() => setStudyOpen((open) => !open)}>
+            <span aria-hidden="true">✎</span><span>{fr ? "Étudier" : "Study"}</span>
           </IconButton>
         </span>
       </figcaption>
+      {studyOpen && (
+        <div className="mt-4 space-y-3 rounded-xl border border-line bg-surface-2 p-3">
+          <label className="block text-sm font-medium text-ink" htmlFor={`highlight-${p.key}`}>{fr ? "Surlignage" : "Highlight"}</label>
+          <select
+            id={`highlight-${p.key}`}
+            value={record.highlight}
+            onChange={(event) => updateRecord({ highlight: event.target.value as StudyRecord["highlight"] })}
+            className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink"
+          >
+            <option value="">{fr ? "Aucun surlignage" : "No highlight"}</option>
+            <option value="yellow">{fr ? "Jaune · Important" : "Yellow · Important"}</option>
+            <option value="green">{fr ? "Vert · Encouragement" : "Green · Encouragement"}</option>
+            <option value="blue">{fr ? "Bleu · Promesse" : "Blue · Promise"}</option>
+            <option value="pink">{fr ? "Rose · Prière" : "Pink · Prayer"}</option>
+          </select>
+          <label className="block text-sm font-medium text-ink" htmlFor={`note-${p.key}`}>{fr ? "Ma note d’étude" : "My study note"}</label>
+          <textarea
+            id={`note-${p.key}`}
+            value={record.note}
+            onChange={(event) => updateRecord({ note: event.target.value })}
+            rows={3}
+            placeholder={fr ? "Écris ce que ce passage signifie pour toi…" : "Write what this passage means to you…"}
+            className="w-full resize-y rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-accent"
+          />
+          <p className="text-xs text-muted">{fr ? "Tes favoris, surlignages et notes sont enregistrés uniquement sur cet appareil." : "Your bookmark, highlight and note are saved on this device only."}</p>
+        </div>
+      )}
       {p.reason && <p className="mt-2 text-sm leading-relaxed text-muted">{p.reason}</p>}
       {borrowed && (
         <p className="mt-2 text-xs text-muted">
-          Some verses here aren&apos;t in the {p.translation}&apos;s source manuscripts, so they&apos;re shown from the{" "}
-          {p.translation === "KJV" ? "BSB" : "KJV"}.
+          {fr
+            ? `Certains versets ne figurent pas dans les manuscrits sources de ${p.translation} ; ils proviennent donc de ${p.translation === "KJV" ? "BSB" : "KJV"}.`
+            : `Some verses here aren't in the ${p.translation}'s source manuscripts, so they're shown from the ${p.translation === "KJV" ? "BSB" : "KJV"}.`}
         </p>
       )}
     </figure>
@@ -108,7 +181,7 @@ export function PassageCard(props: {
 }
 
 /** Teaching text with tappable scripture references that open the exact verse from the database. */
-export function TeachingBody(props: { text: string; streaming: boolean; translation: TranslationId }) {
+export function TeachingBody(props: { text: string; streaming: boolean; translation: TranslationId; uiLang?: "en" | "fr" }) {
   const [open, setOpen] = useState<{ ref: string; passage?: Passage; failed?: boolean } | null>(null);
   const paragraphs = props.text.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
 
@@ -169,7 +242,7 @@ export function TeachingBody(props: { text: string; streaming: boolean; translat
       {open && (
         <div className="pt-1">
           {open.passage ? (
-            <PassageCard passage={open.passage} />
+            <PassageCard passage={open.passage} uiLang={props.uiLang} />
           ) : (
             <p className="text-sm text-muted">{open.failed ? `Couldn't find ${open.ref}.` : `Opening ${open.ref}…`}</p>
           )}

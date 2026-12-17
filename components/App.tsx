@@ -2,11 +2,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CrisisLevel, CrisisResources, Lang, Mode, Passage, SearchResponse, StyleId, TeachEvent, TranslationId } from "@/lib/types";
 import { STYLES, TRANSLATIONS } from "@/lib/types";
+import { UI_COPY, type UiLang } from "@/lib/ui-copy";
 import { useSpeechInput } from "@/lib/client/speech";
 import { useVoice, type Voice } from "@/lib/client/voice";
 import { useMusicBed } from "@/lib/client/music";
 import { CrisisCard, IconButton, PassageCard, SpeakButton, TeachingBody, passageSpeech, type Speaker } from "./Cards";
 import { Player } from "./Player";
+import { StudyLibrary } from "./StudyLibrary";
+import { DailyDevotional } from "./DailyDevotional";
 import { CheckIcon, CopyIcon, Mark, MicIcon, MusicIcon, SendIcon, TranscriptIcon } from "./Icons";
 
 interface Entry {
@@ -35,9 +38,17 @@ const SUGGESTIONS = [
   "Psalm 91",
 ];
 
+const FRENCH_SUGGESTIONS = [
+  "Je suis anxieux à propos de mes examens et je n’arrive pas à dormir",
+  "Parle-moi de Dieu qui combat mes batailles pendant que je reste en paix",
+  "J’attends depuis longtemps et rien ne semble avancer dans ma vie",
+  "J’ai encore échoué et je ne sais pas comment recommencer",
+  "Psaume 91",
+];
+
 const PREFS_KEY = "selah:prefs";
 
-function loadPrefs(): Partial<{ mode: Mode; style: StyleId; translation: TranslationId }> {
+function loadPrefs(): Partial<{ mode: Mode; style: StyleId; translation: TranslationId; uiLang: UiLang }> {
   try {
     return JSON.parse(localStorage.getItem(PREFS_KEY) ?? "{}");
   } catch {
@@ -49,8 +60,11 @@ export default function App() {
   const [mode, setMode] = useState<Mode>("preacher");
   const [style, setStyle] = useState<StyleId>("deep");
   const [translation, setTranslation] = useState<TranslationId>("KJV");
+  const [uiLang, setUiLang] = useState<UiLang>("en");
+  const copy = UI_COPY[uiLang];
   const [input, setInput] = useState("");
   const [entries, setEntries] = useState<Entry[]>([]);
+  const [showStudyLibrary, setShowStudyLibrary] = useState(false);
   const busy = entries.some((e) => e.status === "loading" || e.status === "streaming");
   const abortRef = useRef<AbortController | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -80,15 +94,20 @@ export default function App() {
     if (p.mode && (p.mode === "preacher" || p.mode === "scripture")) setMode(p.mode);
     if (p.style && p.style in STYLES) setStyle(p.style);
     if (p.translation && p.translation in TRANSLATIONS) setTranslation(p.translation);
+    if (p.uiLang === "en" || p.uiLang === "fr") setUiLang(p.uiLang);
     setPrefsReady(true);
   }, []);
 
   useEffect(() => {
+    document.documentElement.lang = uiLang;
+  }, [uiLang]);
+
+  useEffect(() => {
     if (!prefsReady) return; // don't overwrite saved prefs with defaults before they're loaded
     try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify({ mode, style, translation }));
+      localStorage.setItem(PREFS_KEY, JSON.stringify({ mode, style, translation, uiLang }));
     } catch {}
-  }, [prefsReady, mode, style, translation]);
+  }, [prefsReady, mode, style, translation, uiLang]);
 
   // Switching Bibles re-reads every passage already on screen in the new translation.
   const changeTranslation = async (t: TranslationId) => {
@@ -170,7 +189,7 @@ export default function App() {
           crisis: data.crisis,
           resources: data.resources,
           notice: data.notice,
-          error: !data.passages.length && data.crisis !== "urgent" ? "I couldn't find a scripture for that. Try saying it another way." : undefined,
+          error: !data.passages.length && data.crisis !== "urgent" ? copy.findHelp : undefined,
         });
         return;
       }
@@ -221,6 +240,7 @@ export default function App() {
   };
 
   const empty = entries.length === 0;
+  const suggestions = uiLang === "fr" ? FRENCH_SUGGESTIONS : SUGGESTIONS;
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -232,8 +252,15 @@ export default function App() {
             <Mark />
             <span className="font-serif text-xl tracking-tight">Selah</span>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="flex rounded-full border border-line bg-surface p-1 text-sm" role="tablist" aria-label="Mode">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <div className="flex rounded-full border border-line bg-surface p-1 text-xs" aria-label={copy.language}>
+              <button type="button" aria-pressed={uiLang === "en"} onClick={() => setUiLang("en")} className={`rounded-full px-2.5 py-1.5 font-medium ${uiLang === "en" ? "bg-accent text-accent-ink" : "text-muted"}`}>EN</button>
+              <button type="button" aria-pressed={uiLang === "fr"} onClick={() => setUiLang("fr")} className={`rounded-full px-2.5 py-1.5 font-medium ${uiLang === "fr" ? "bg-accent text-accent-ink" : "text-muted"}`}>FR</button>
+            </div>
+            <button type="button" onClick={() => setShowStudyLibrary((open) => !open)} aria-pressed={showStudyLibrary} className={`rounded-full border px-3 py-2 text-sm font-medium transition-colors ${showStudyLibrary ? "border-accent bg-accent-soft text-ink" : "border-line text-muted hover:text-ink"}`}>
+              {copy.myStudy}
+            </button>
+            <div className="flex rounded-full border border-line bg-surface p-1 text-sm" role="tablist" aria-label={uiLang === "fr" ? "Mode d’utilisation" : "App mode"}>
               {(["preacher", "scripture"] as Mode[]).map((m) => (
                 <button
                   key={m}
@@ -242,12 +269,12 @@ export default function App() {
                   onClick={() => setMode(m)}
                   className={`rounded-full px-3 py-1.5 font-medium transition-colors ${mode === m ? "bg-accent text-accent-ink" : "text-muted hover:text-ink"}`}
                 >
-                  {m === "preacher" ? "Preacher" : "Scripture"}
+                  {m === "preacher" ? copy.preacher : copy.scripture}
                 </button>
               ))}
             </div>
             <select
-              aria-label="Bible translation"
+              aria-label={uiLang === "fr" ? "Traduction de la Bible" : "Bible translation"}
               value={translation}
               onChange={(e) => changeTranslation(e.target.value as TranslationId)}
               className="h-9 rounded-full border border-line bg-surface px-3 text-sm text-ink"
@@ -271,7 +298,7 @@ export default function App() {
                   style === s.id ? "border-accent bg-accent-soft text-ink" : "border-line text-muted hover:text-ink"
                 }`}
               >
-                {s.label}
+                {uiLang === "fr" ? ({ deep: "Profond et révélateur", restoration: "Restauration", purpose: "Vision et Royaume", gentle: "Doux et encourageant" } as const)[s.id] : s.label}
               </button>
             ))}
           </div>
@@ -279,15 +306,17 @@ export default function App() {
       </header>
 
       <main className="relative mx-auto w-full max-w-3xl flex-1 px-4 pb-48">
-        {empty ? (
+        {showStudyLibrary ? (
+          <StudyLibrary onBack={() => setShowStudyLibrary(false)} uiLang={uiLang} />
+        ) : empty ? (
           <section className="pt-16 text-center sm:pt-24">
-            <h1 className="font-serif text-4xl leading-tight tracking-tight sm:text-5xl">What&apos;s on your heart?</h1>
+            <h1 className="font-serif text-4xl leading-tight tracking-tight sm:text-5xl">{copy.homeTitle}</h1>
             <p className="mx-auto mt-4 max-w-md leading-relaxed text-muted">
-              Tell me how you feel, or the part of a verse you remember. I&apos;ll find the scripture
-              {mode === "preacher" ? " and bring you a short word from it." : "."}
+              {copy.homeIntro}{mode === "preacher" ? copy.homeTeaching : "."}
             </p>
+            <DailyDevotional uiLang={uiLang} translation={translation} />
             <div className="mx-auto mt-8 flex max-w-xl flex-wrap justify-center gap-2">
-              {SUGGESTIONS.map((s) => (
+              {suggestions.map((s) => (
                 <button
                   key={s}
                   onClick={() => submit(s)}
@@ -301,13 +330,14 @@ export default function App() {
         ) : (
           <div className="space-y-10 pt-6">
             {entries.map((e) => (
-              <EntryView key={e.id} entry={e} speaker={speaker} voice={voice} music={music} />
+              <EntryView key={e.id} entry={e} speaker={speaker} voice={voice} music={music} uiLang={uiLang} />
             ))}
           </div>
         )}
         <div ref={bottomRef} />
       </main>
 
+      {!showStudyLibrary && (
       <footer className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-bg via-bg to-bg/0 pt-6">
         <div className="mx-auto max-w-3xl px-4 pb-4">
           {mic.error && <p className="mb-2 text-center text-sm text-care">{mic.error}</p>}
@@ -322,8 +352,8 @@ export default function App() {
               type="button"
               onClick={toggleMic}
               disabled={!mic.supported}
-              aria-label={mic.listening ? "Stop listening" : "Speak"}
-              title={mic.supported ? (mic.listening ? "Stop listening" : "Speak instead of typing") : "Voice input works in Chrome, Edge and Safari"}
+              aria-label={mic.listening ? copy.stopListening : copy.speak}
+              title={mic.supported ? (mic.listening ? (uiLang === "fr" ? "Arrêter l’écoute" : "Stop listening") : (uiLang === "fr" ? "Parler au lieu d’écrire" : "Speak instead of typing")) : (uiLang === "fr" ? "La saisie vocale fonctionne dans Chrome, Edge et Safari" : "Voice input works in Chrome, Edge and Safari")}
               className={`grid h-11 w-11 shrink-0 place-items-center rounded-full transition-colors disabled:opacity-40 ${
                 mic.listening ? "listening bg-care text-white" : "bg-surface-2 text-ink hover:bg-accent-soft"
               }`}
@@ -341,24 +371,24 @@ export default function App() {
                 }
               }}
               rows={1}
-              placeholder={mic.listening ? "Listening… speak freely" : mode === "preacher" ? "Tell me what you're going through…" : "Describe a feeling or the verse you half remember…"}
+              placeholder={mic.listening ? copy.listening : mode === "preacher" ? copy.preacherPlaceholder : copy.searchPlaceholder}
               className="max-h-44 min-h-11 flex-1 resize-none bg-transparent px-2 py-2.5 text-[1rem] leading-6 text-ink outline-none placeholder:text-muted"
             />
             <button
               type="submit"
               disabled={busy || input.trim().length < 2}
-              aria-label="Send"
+              aria-label={copy.send}
               className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-accent-ink transition-opacity disabled:opacity-30"
             >
               <SendIcon />
             </button>
           </form>
           <p className="mt-2 text-center text-xs leading-relaxed text-muted">
-            Scripture is quoted exactly from public-domain Bibles (KJV, BSB, Louis Segond). Teachings are AI-generated:
-            weigh them against the Word, and keep walking with your church family.
+            {copy.scriptureFooter}
           </p>
         </div>
       </footer>
+      )}
     </div>
   );
 }
@@ -368,13 +398,16 @@ function EntryView({
   speaker,
   voice,
   music,
+  uiLang,
 }: {
   entry: Entry;
   speaker: Speaker;
   voice: Voice;
   music: ReturnType<typeof useMusicBed>;
+  uiLang: UiLang;
 }) {
-  const fr = e.lang === "fr";
+  const copy = UI_COPY[uiLang];
+  const fr = uiLang === "fr";
   const teachingId = `t-${e.id}`;
   // Start the keys in the same tap as the voice: browsers only allow sound after a user gesture.
   const preach = (id: string, text: string, lang?: Lang) => {
@@ -405,7 +438,7 @@ function EntryView({
       </div>
 
       {e.status === "loading" && (
-        <p className="caret text-muted">{e.mode === "preacher" ? "Searching the scriptures" : "Searching"}</p>
+        <p className="caret text-muted">{e.mode === "preacher" ? copy.searching : copy.searchingShort}</p>
       )}
 
       {urgent && <CrisisCard resources={e.resources!} />}
@@ -413,7 +446,7 @@ function EntryView({
       {!urgent && e.mode === "scripture" && e.passages.length > 0 && (
         <div className="space-y-3">
           {e.passages.map((p) => (
-            <PassageCard key={p.key} passage={p} speaker={speaker} />
+            <PassageCard key={p.key} passage={p} speaker={speaker} uiLang={uiLang} />
           ))}
         </div>
       )}
@@ -423,23 +456,23 @@ function EntryView({
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">{STYLES[e.style].label}</p>
             <h2 className={`mt-1 font-serif text-2xl leading-snug sm:text-3xl ${e.title ? "" : "text-muted"}`}>
-              {e.title ?? (e.status === "streaming" ? "…" : "A word for you")}
+              {e.title ?? (e.status === "streaming" ? "…" : copy.aWord)}
             </h2>
           </div>
-          <PassageCard passage={e.anchor} variant="anchor" />
+          <PassageCard passage={e.anchor} variant="anchor" uiLang={uiLang} />
           {audioFirst && e.status === "streaming" && (
-            <p className="caret text-muted">{fr ? "Le prédicateur prépare ta parole" : "The preacher is preparing your word"}</p>
+            <p className="caret text-muted">{fr ? "Le prédicateur prépare ta parole" : copy.preacherPreparing}</p>
           )}
           {audioFirst && e.status === "done" && e.teaching && (
             <Player id={teachingId} text={teachingSpeech()} lang={e.lang} voice={voice} onPlayStart={() => music.start()} />
           )}
           {(audioFirst ? showTranscript : e.teaching || e.status === "streaming") && (
-            <TeachingBody text={e.teaching} streaming={e.status === "streaming"} translation={e.translation} />
+            <TeachingBody text={e.teaching} streaming={e.status === "streaming"} translation={e.translation} uiLang={uiLang} />
           )}
           {e.status === "done" && e.teaching && (
             <div className="flex flex-wrap items-center gap-1 border-t border-line pt-3">
               {audioFirst ? (
-                <IconButton label={showTranscript ? (fr ? "Masquer le texte" : "Hide transcript") : fr ? "Voir le texte" : "Show transcript"} active={showTranscript} onClick={() => setShowTranscript((v) => !v)}>
+                <IconButton label={showTranscript ? (fr ? "Masquer le texte" : copy.hideTranscript) : fr ? "Afficher le texte" : copy.showTranscript} active={showTranscript} onClick={() => setShowTranscript((v) => !v)}>
                   <TranscriptIcon className="h-4 w-4" />
                   <span>{showTranscript ? (fr ? "Masquer le texte" : "Hide transcript") : fr ? "Voir le texte" : "Show transcript"}</span>
                 </IconButton>
@@ -450,7 +483,7 @@ function EntryView({
                   lang={e.lang}
                   {...speaker}
                   speak={preach}
-                  label={fr ? "Écouter cette parole" : "Listen to this word"}
+                  label={fr ? "Écouter cette parole" : copy.listenWord}
                 />
               )}
               <IconButton
@@ -463,10 +496,10 @@ function EntryView({
                 }}
               >
                 <MusicIcon className={`h-4 w-4 ${music.enabled ? "" : "opacity-40"}`} />
-                <span className={music.enabled ? "" : "line-through opacity-60"}>{fr ? "Musique" : "Keys"}</span>
+                <span className={music.enabled ? "" : "line-through opacity-60"}>{fr ? "Musique" : copy.music}</span>
               </IconButton>
               <IconButton
-                label="Copy teaching"
+                label={fr ? "Copier la méditation" : "Copy teaching"}
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(`${e.title ?? ""}\n\n${passageSpeech(e.anchor!)}\n\n${e.teaching}`.trim());
@@ -476,7 +509,7 @@ function EntryView({
                 }}
               >
                 {copied ? <CheckIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
-                <span>{e.lang === "fr" ? "Copier" : "Copy"}</span>
+                <span>{fr ? "Copier" : copy.copy}</span>
               </IconButton>
             </div>
           )}
@@ -485,13 +518,13 @@ function EntryView({
             <details className="group">
               <summary className="cursor-pointer list-none text-sm font-medium text-muted hover:text-ink">
                 <span className="group-open:hidden">
-                  {e.lang === "fr" ? "Autres passages" : "More scriptures for this"} ({e.passages.length}) ↓
+                  {fr ? "Autres passages" : copy.moreScriptures} ({e.passages.length}) ↓
                 </span>
-                <span className="hidden group-open:inline">{e.lang === "fr" ? "Masquer" : "Hide scriptures"} ↑</span>
+                <span className="hidden group-open:inline">{fr ? "Masquer" : copy.hideScriptures} ↑</span>
               </summary>
               <div className="mt-3 space-y-3">
                 {e.passages.map((p) => (
-                  <PassageCard key={p.key} passage={p} speaker={speaker} />
+                  <PassageCard key={p.key} passage={p} speaker={speaker} uiLang={uiLang} />
                 ))}
               </div>
             </details>
