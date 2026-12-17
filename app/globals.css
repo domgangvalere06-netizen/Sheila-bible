@@ -101,3 +101,9 @@ body {
   color: var(--accent);
   animation: caret 1s steps(1) infinite;
 }
+
+/* Personal Bible study highlights */
+.study-highlight-yellow { background: color-mix(in srgb, #facc15 28%, transparent); }
+.study-highlight-green { background: color-mix(in srgb, #22c55e 24%, transparent); }
+.study-highlight-blue { background: color-mix(in srgb, #3b82f6 22%, transparent); }
+.study-highlight-pink { background: color-mix(in srgb, #ec4899 22%, transparent); }
