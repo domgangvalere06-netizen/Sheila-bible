@@ -463,7 +463,7 @@ function EntryView({
             <Player id={teachingId} text={teachingSpeech()} lang={e.lang} voice={voice} onPlayStart={() => music.start()} />
           )}
           {(audioFirst ? showTranscript : e.teaching || e.status === "streaming") && (
-            <TeachingBody text={e.teaching} streaming={e.status === "streaming"} translation={e.translation} />
+            <TeachingBody text={e.teaching} streaming={e.status === "streaming"} translation={e.translation} uiLang={uiLang} />
           )}
           {e.status === "done" && e.teaching && (
             <div className="flex flex-wrap items-center gap-1 border-t border-line pt-3">
