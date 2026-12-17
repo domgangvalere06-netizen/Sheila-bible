@@ -293,7 +293,7 @@ export default function App() {
 
       <main className="relative mx-auto w-full max-w-3xl flex-1 px-4 pb-48">
         {showStudyLibrary ? (
-          <StudyLibrary onBack={() => setShowStudyLibrary(false)} />
+          <StudyLibrary onBack={() => setShowStudyLibrary(false)} uiLang={uiLang} />
         ) : empty ? (
           <section className="pt-16 text-center sm:pt-24">
             <h1 className="font-serif text-4xl leading-tight tracking-tight sm:text-5xl">{copy.homeTitle}</h1>
@@ -315,7 +315,7 @@ export default function App() {
         ) : (
           <div className="space-y-10 pt-6">
             {entries.map((e) => (
-              <EntryView key={e.id} entry={e} speaker={speaker} voice={voice} music={music} />
+              <EntryView key={e.id} entry={e} speaker={speaker} voice={voice} music={music} uiLang={uiLang} />
             ))}
           </div>
         )}
@@ -383,12 +383,15 @@ function EntryView({
   speaker,
   voice,
   music,
+  uiLang,
 }: {
   entry: Entry;
   speaker: Speaker;
   voice: Voice;
   music: ReturnType<typeof useMusicBed>;
+  uiLang: UiLang;
 }) {
+  const copy = UI_COPY[uiLang];
   const fr = e.lang === "fr";
   const teachingId = `t-${e.id}`;
   // Start the keys in the same tap as the voice: browsers only allow sound after a user gesture.
