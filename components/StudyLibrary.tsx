@@ -56,6 +56,7 @@ export function StudyLibrary({ onBack, uiLang }: { onBack: () => void; uiLang: U
       </div>
 
       {workspaceTab === "plans" ? <ReadingPlans uiLang={uiLang} /> : (
+      <>
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Study library filters">
         {([
           ["all", fr ? "Tout" : "All", counts.all],
@@ -123,6 +124,7 @@ export function StudyLibrary({ onBack, uiLang }: { onBack: () => void; uiLang: U
       <p className="text-xs leading-relaxed text-muted">
         {fr ? "Cette bibliothèque est enregistrée dans ce navigateur et sur cet appareil. Elle n’est pas encore synchronisée avec un compte ni sauvegardée en ligne." : "This library is stored in this browser on this device. It is not yet synced to an account or backed up online."}
       </p>
+      </>
       )}
     </section>
   );
