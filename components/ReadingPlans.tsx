@@ -125,7 +125,8 @@ export function ReadingPlans({ uiLang = "en" }: { uiLang?: UiLang }) {
 
   useEffect(() => setProgress(loadProgress()), []);
 
-  const activePlanSource = READING_PLANS.find((plan) => plan.id === selected) ?? null;\n  const activePlan = activePlanSource ? localizedPlan(activePlanSource, fr) : null;
+  const activePlanSource = READING_PLANS.find((plan) => plan.id === selected) ?? null;
+  const activePlan = activePlanSource ? localizedPlan(activePlanSource, fr) : null;
   const completedFor = (plan: ReadingPlan) => progress[plan.id] ?? [];
   const toggleDay = (plan: ReadingPlan, day: number) => {
     setProgress((current) => {
