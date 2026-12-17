@@ -1,6 +1,4 @@
 import type { StudyRecord } from "./study";
-import type { TranslationId } from "./types";
-
 const STUDY_STORAGE_KEY = "selah:personal-study:v1";
 const PROGRESS_STORAGE_KEY = "selah:reading-progress:v1";
 export const READING_PROGRESS_UPDATED_EVENT = "selah:reading-progress-updated";
