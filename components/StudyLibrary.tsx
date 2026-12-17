@@ -50,14 +50,14 @@ export function StudyLibrary({ onBack, uiLang }: { onBack: () => void; uiLang: U
         </button>
       </div>
 
-      <div className="flex gap-2 border-b border-line pb-3" role="tablist" aria-label="Personal workspace">
+      <div className="flex gap-2 border-b border-line pb-3" role="tablist" aria-label={fr ? "Espace personnel" : "Personal workspace"}>
         <button type="button" role="tab" aria-selected={workspaceTab === "library"} onClick={() => setWorkspaceTab("library")} className={`rounded-full px-4 py-2 text-sm font-medium ${workspaceTab === "library" ? "bg-accent text-accent-ink" : "text-muted hover:bg-surface-2"}`}>{fr ? "Ma bibliothèque" : "My Library"}</button>
         <button type="button" role="tab" aria-selected={workspaceTab === "plans"} onClick={() => setWorkspaceTab("plans")} className={`rounded-full px-4 py-2 text-sm font-medium ${workspaceTab === "plans" ? "bg-accent text-accent-ink" : "text-muted hover:bg-surface-2"}`}>{fr ? "Plans de lecture" : "Reading Plans"}</button>
       </div>
 
       {workspaceTab === "plans" ? <ReadingPlans uiLang={uiLang} /> : (
       <>
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Study library filters">
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label={fr ? "Filtres de la bibliothèque d’étude" : "Study library filters"}>
         {([
           ["all", fr ? "Tout" : "All", counts.all],
           ["bookmarks", fr ? "Favoris" : "Bookmarks", counts.bookmarks],
