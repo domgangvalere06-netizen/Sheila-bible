@@ -8,8 +8,9 @@ import type { Passage } from "@/lib/types";
 import { PassageCard } from "./Cards";
 
 function dayIndex(date: Date) {
-  const start = new Date(date.getFullYear(), 0, 0);
-  const day = Math.floor((date.getTime() - start.getTime()) / 86400000);
+  const start = Date.UTC(date.getFullYear(), 0, 0);
+  const current = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  const day = Math.floor((current - start) / 86400000);
   return day % DAILY_DEVOTIONALS.length;
 }
 
@@ -27,7 +28,7 @@ export function DailyDevotional({ uiLang, translation }: { uiLang: UiLang; trans
   }, [today]);
 
   const reference = fr ? devotional.reference.fr : devotional.reference.en;
-  const selectedTranslation = fr ? "LSG" : translation;
+  const selectedTranslation = fr ? "LSG" : translation === "LSG" ? "KJV" : translation;
 
   useEffect(() => {
     let cancelled = false;
