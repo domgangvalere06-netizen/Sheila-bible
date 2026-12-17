@@ -315,6 +315,7 @@ export default function App() {
         <div ref={bottomRef} />
       </main>
 
+      {!showStudyLibrary && (
       <footer className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-bg via-bg to-bg/0 pt-6">
         <div className="mx-auto max-w-3xl px-4 pb-4">
           {mic.error && <p className="mb-2 text-center text-sm text-care">{mic.error}</p>}
@@ -366,6 +367,7 @@ export default function App() {
           </p>
         </div>
       </footer>
+      )}
     </div>
   );
 }
