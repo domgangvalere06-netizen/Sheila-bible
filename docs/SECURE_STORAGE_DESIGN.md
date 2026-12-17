@@ -100,4 +100,4 @@ Do not migrate local notes into the private journal automatically.
 
 ## 8. Current implementation boundary
 
-The existing study library and reading plans use browser local storage on one device. They are a prototype, not secure account storage. This document is a proposed design, not proof that authentication, encryption, RLS or cloud backups have been implemented.
+The existing study library and reading plans use browser local storage on one device. A validated JSON export/import flow is available for manual backups; it merges imported records and reading progress rather than silently replacing local data. Backup files contain readable notes and are not encrypted. The app is still a prototype, not secure account storage. This document is a proposed design, not proof that authentication, encryption, RLS or cloud backups have been implemented.
