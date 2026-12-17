@@ -54,7 +54,7 @@ export function DailyDevotional({ uiLang, translation }: { uiLang: UiLang; trans
       <h2 id="daily-selah-title" className="mt-2 font-serif text-2xl text-ink">{devotional.title[uiLang]}</h2>
       <p className="mt-3 text-sm leading-relaxed text-muted">{devotional.reflection[uiLang]}</p>
       <div className="mt-4">
-        {passage ? <PassageCard passage={passage} /> : (
+        {passage ? <PassageCard passage={passage} uiLang={uiLang} /> : (
           <div className="rounded-xl bg-surface-2 p-4">
             <p className="text-sm font-semibold text-accent">{reference}</p>
             <p className="mt-1 text-xs text-muted">{loading ? (fr ? "Chargement du passage…" : "Loading Scripture…") : (fr ? "Le texte biblique n’est pas disponible pour le moment." : "The Scripture text is temporarily unavailable.")}</p>
