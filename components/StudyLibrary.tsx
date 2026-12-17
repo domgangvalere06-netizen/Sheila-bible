@@ -55,12 +55,12 @@ export function StudyLibrary({ onBack, uiLang }: { onBack: () => void; uiLang: U
         <button type="button" role="tab" aria-selected={workspaceTab === "plans"} onClick={() => setWorkspaceTab("plans")} className={`rounded-full px-4 py-2 text-sm font-medium ${workspaceTab === "plans" ? "bg-accent text-accent-ink" : "text-muted hover:bg-surface-2"}`}>{fr ? "Plans de lecture" : "Reading Plans"}</button>
       </div>
 
-      {workspaceTab === "plans" ? <ReadingPlans /> : (
+      {workspaceTab === "plans" ? <ReadingPlans uiLang={uiLang} /> : (
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Study library filters">
         {([
-          ["all", "All", counts.all],
-          ["bookmarks", "Bookmarks", counts.bookmarks],
-          ["notes", "Notes", counts.notes],
+          ["all", fr ? "Tout" : "All", counts.all],
+          ["bookmarks", fr ? "Favoris" : "Bookmarks", counts.bookmarks],
+          ["notes", fr ? "Notes" : "Notes", counts.notes],
         ] as const).map(([value, label, count]) => (
           <button
             key={value}
@@ -93,7 +93,7 @@ export function StudyLibrary({ onBack, uiLang }: { onBack: () => void; uiLang: U
                 <h2 className="font-semibold text-accent">{record.reference} <span className="font-normal text-muted">· {record.translation}</span></h2>
                 <div className="flex items-center gap-2 text-xs text-muted">
                   {record.bookmarked && <span>★ {fr ? "En favori" : "Bookmarked"}</span>}
-                  {record.highlight && <span className="rounded-full bg-surface-2 px-2 py-1 capitalize">{record.highlight} highlight</span>}
+                  {record.highlight && <span className="rounded-full bg-surface-2 px-2 py-1 capitalize">{record.highlight} {fr ? "surlignage" : "highlight"}</span>}
                 </div>
               </div>
               <blockquote className="mt-3 font-serif text-lg leading-relaxed text-ink">{record.text}</blockquote>
@@ -107,7 +107,7 @@ export function StudyLibrary({ onBack, uiLang }: { onBack: () => void; uiLang: U
                 <button
                   type="button"
                   onClick={() => {
-                    if (window.confirm(`Remove ${record.reference} from your study library on this device?`)) {
+                    if (window.confirm(fr ? `Retirer ${record.reference} de ta bibliothèque sur cet appareil ?` : `Remove ${record.reference} from your study library on this device?`)) {
                       removeStudyRecord(record.id.split(":").slice(0, -1).join(":"), record.translation);
                     }
                   }}
