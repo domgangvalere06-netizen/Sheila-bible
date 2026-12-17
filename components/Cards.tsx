@@ -56,7 +56,12 @@ export function SpeakButton(props: Speaker & { id: string; text: string; lang: L
       onClick={() => (on ? props.stop() : props.speak(props.id, props.text, props.lang))}
     >
       {on ? <StopIcon className="h-4 w-4" /> : <SpeakerIcon className="h-4 w-4" />}
-      <span>{loading ? (fr ? "Préparation de la voix…" : "Preparing voice…") : on ? (fr ? "Arrêexport function PassageCard(props: {
+      <span>{loading ? (fr ? "Préparation de la voix…" : "Preparing voice…") : on ? (fr ? "Arrêter" : "Stop") : props.label ?? (fr ? "Écouter" : "Listen")}</span>
+    </IconButton>
+  );
+}
+
+export function PassageCard(props: {
   passage: Passage;
   variant?: "anchor" | "plain";
   speaker?: Speaker;
