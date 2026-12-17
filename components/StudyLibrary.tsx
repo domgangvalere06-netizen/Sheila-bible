@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { listStudyRecords, removeStudyRecord, STUDY_UPDATED_EVENT, type StudyRecord } from "@/lib/study";
 import { ReadingPlans } from "./ReadingPlans";
 import type { UiLang } from "@/lib/ui-copy";
+import { createStudyBackup, restoreStudyBackup } from "@/lib/study-backup";
 
 type Filter = "all" | "bookmarks" | "notes";
 type WorkspaceTab = "library" | "plans";
@@ -13,6 +14,40 @@ export function StudyLibrary({ onBack, uiLang }: { onBack: () => void; uiLang: U
   const [records, setRecords] = useState<StudyRecord[]>([]);
   const [filter, setFilter] = useState<Filter>("all");
   const [workspaceTab, setWorkspaceTab] = useState<WorkspaceTab>("library");
+  const backupInput = useRef<HTMLInputElement>(null);
+  const [backupMessage, setBackupMessage] = useState("");
+
+  const exportBackup = () => {
+    try {
+      const blob = new Blob([createStudyBackup(records)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `selah-bible-study-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setBackupMessage(fr ? "Sauvegarde téléchargée." : "Backup downloaded.");
+    } catch {
+      setBackupMessage(fr ? "Impossible de créer la sauvegarde." : "Could not create the backup.");
+    }
+  };
+
+  const importBackup = async (file?: File) => {
+    if (!file) return;
+    try {
+      const result = restoreStudyBackup(await file.text());
+      setRecords(listStudyRecords());
+      setBackupMessage(fr
+        ? `Importation terminée : ${result.records} note(s)/passage(s) et ${result.planDays} jour(s) de lecture ajoutés.`
+        : `Import complete: ${result.records} study record(s) and ${result.planDays} reading day(s) added.`);
+    } catch (error) {
+      setBackupMessage(error instanceof Error ? error.message : (fr ? "Échec de l’importation." : "Import failed."));
+    } finally {
+      if (backupInput.current) backupInput.current.value = "";
+    }
+  };
 
   useEffect(() => {
     const refresh = () => setRecords(listStudyRecords());
@@ -57,6 +92,19 @@ export function StudyLibrary({ onBack, uiLang }: { onBack: () => void; uiLang: U
 
       {workspaceTab === "plans" ? <ReadingPlans uiLang={uiLang} /> : (
       <>
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface p-3">
+        <button type="button" onClick={exportBackup} className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-ink">
+          {fr ? "Exporter ma sauvegarde" : "Export my backup"}
+        </button>
+        <button type="button" onClick={() => backupInput.current?.click()} className="rounded-full border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-surface-2">
+          {fr ? "Importer une sauvegarde" : "Import a backup"}
+        </button>
+        <input ref={backupInput} type="file" accept=".json,application/json" className="hidden" onChange={(event) => void importBackup(event.target.files?.[0])} />
+        <p className="basis-full text-xs leading-relaxed text-muted">
+          {fr ? "L’importation fusionne les données et conserve les notes les plus récentes. Elle ne remplace pas toute ta bibliothèque." : "Import merges data and keeps the newest notes. It does not replace your entire library."}
+        </p>
+        {backupMessage && <p className="basis-full text-xs font-medium text-accent" role="status">{backupMessage}</p>}
+      </div>
       <div className="flex flex-wrap gap-2" role="tablist" aria-label={fr ? "Filtres de la bibliothèque d’étude" : "Study library filters"}>
         {([
           ["all", fr ? "Tout" : "All", counts.all],
