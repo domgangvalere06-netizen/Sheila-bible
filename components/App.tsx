@@ -99,6 +99,10 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    document.documentElement.lang = uiLang;
+  }, [uiLang]);
+
+  useEffect(() => {
     if (!prefsReady) return; // don't overwrite saved prefs with defaults before they're loaded
     try {
       localStorage.setItem(PREFS_KEY, JSON.stringify({ mode, style, translation, uiLang }));
