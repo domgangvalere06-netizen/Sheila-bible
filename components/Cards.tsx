@@ -66,7 +66,8 @@ export function PassageCard(props: {
   variant?: "anchor" | "plain";
   speaker?: Speaker;
 }) {
-  const { passage: p, variant = "plain" } = props;\n  const fr = props.uiLang === "fr";
+  const { passage: p, variant = "plain" } = props;
+  const fr = props.uiLang === "fr";
   const { copied, copy } = useCopy();
   const borrowed = p.verses.some((v) => v.fromTranslation);
   const multi = p.verses.length > 1;
