@@ -169,8 +169,9 @@ export function PassageCard(props: {
       {p.reason && <p className="mt-2 text-sm leading-relaxed text-muted">{p.reason}</p>}
       {borrowed && (
         <p className="mt-2 text-xs text-muted">
-          Some verses here aren&apos;t in the {p.translation}&apos;s source manuscripts, so they&apos;re shown from the{" "}
-          {p.translation === "KJV" ? "BSB" : "KJV"}.
+          {fr
+            ? `Certains versets ne figurent pas dans les manuscrits sources de ${p.translation} ; ils proviennent donc de ${p.translation === "KJV" ? "BSB" : "KJV"}.`
+            : `Some verses here aren't in the ${p.translation}'s source manuscripts, so they're shown from the ${p.translation === "KJV" ? "BSB" : "KJV"}.`}
         </p>
       )}
     </figure>
