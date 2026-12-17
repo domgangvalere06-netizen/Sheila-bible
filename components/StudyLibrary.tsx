@@ -2,12 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { listStudyRecords, removeStudyRecord, STUDY_UPDATED_EVENT, type StudyRecord } from "@/lib/study";
+import { ReadingPlans } from "./ReadingPlans";
 
 type Filter = "all" | "bookmarks" | "notes";
+type WorkspaceTab = "library" | "plans";
 
 export function StudyLibrary({ onBack }: { onBack: () => void }) {
   const [records, setRecords] = useState<StudyRecord[]>([]);
   const [filter, setFilter] = useState<Filter>("all");
+  const [workspaceTab, setWorkspaceTab] = useState<WorkspaceTab>("library");
 
   useEffect(() => {
     const refresh = () => setRecords(listStudyRecords());
@@ -45,6 +48,12 @@ export function StudyLibrary({ onBack }: { onBack: () => void }) {
         </button>
       </div>
 
+      <div className="flex gap-2 border-b border-line pb-3" role="tablist" aria-label="Personal workspace">
+        <button type="button" role="tab" aria-selected={workspaceTab === "library"} onClick={() => setWorkspaceTab("library")} className={`rounded-full px-4 py-2 text-sm font-medium ${workspaceTab === "library" ? "bg-accent text-accent-ink" : "text-muted hover:bg-surface-2"}`}>My Library</button>
+        <button type="button" role="tab" aria-selected={workspaceTab === "plans"} onClick={() => setWorkspaceTab("plans")} className={`rounded-full px-4 py-2 text-sm font-medium ${workspaceTab === "plans" ? "bg-accent text-accent-ink" : "text-muted hover:bg-surface-2"}`}>Reading Plans</button>
+      </div>
+
+      {workspaceTab === "plans" ? <ReadingPlans /> : (
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Study library filters">
         {([
           ["all", "All", counts.all],
@@ -112,6 +121,7 @@ export function StudyLibrary({ onBack }: { onBack: () => void }) {
       <p className="text-xs leading-relaxed text-muted">
         This library is stored in this browser on this device. It is not yet synced to an account or backed up online.
       </p>
+      )}
     </section>
   );
 }
