@@ -180,7 +180,7 @@ export function PassageCard(props: {
 }
 
 /** Teaching text with tappable scripture references that open the exact verse from the database. */
-export function TeachingBody(props: { text: string; streaming: boolean; translation: TranslationId }) {
+export function TeachingBody(props: { text: string; streaming: boolean; translation: TranslationId; uiLang?: "en" | "fr" }) {
   const [open, setOpen] = useState<{ ref: string; passage?: Passage; failed?: boolean } | null>(null);
   const paragraphs = props.text.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
 
@@ -241,7 +241,7 @@ export function TeachingBody(props: { text: string; streaming: boolean; translat
       {open && (
         <div className="pt-1">
           {open.passage ? (
-            <PassageCard passage={open.passage} />
+            <PassageCard passage={open.passage} uiLang={props.uiLang} />
           ) : (
             <p className="text-sm text-muted">{open.failed ? `Couldn't find ${open.ref}.` : `Opening ${open.ref}…`}</p>
           )}
