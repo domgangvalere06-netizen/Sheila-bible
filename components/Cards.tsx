@@ -65,6 +65,7 @@ export function PassageCard(props: {
   passage: Passage;
   variant?: "anchor" | "plain";
   speaker?: Speaker;
+  uiLang?: "en" | "fr";
 }) {
   const { passage: p, variant = "plain" } = props;
   const fr = props.uiLang === "fr";
