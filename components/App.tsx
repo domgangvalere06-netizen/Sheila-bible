@@ -269,7 +269,7 @@ export default function App() {
               ))}
             </div>
             <select
-              aria-label="Bible translation"
+              aria-label={uiLang === "fr" ? "Traduction de la Bible" : "Bible translation"}
               value={translation}
               onChange={(e) => changeTranslation(e.target.value as TranslationId)}
               className="h-9 rounded-full border border-line bg-surface px-3 text-sm text-ink"
