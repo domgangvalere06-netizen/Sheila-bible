@@ -235,7 +235,8 @@ export default function App() {
     mic.start();
   };
 
-  const empty = entries.length === 0;\n  const suggestions = uiLang === "fr" ? FRENCH_SUGGESTIONS : SUGGESTIONS;
+  const empty = entries.length === 0;
+  const suggestions = uiLang === "fr" ? FRENCH_SUGGESTIONS : SUGGESTIONS;
 
   return (
     <div className="flex min-h-dvh flex-col">
