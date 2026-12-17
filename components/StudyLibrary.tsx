@@ -3,11 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { listStudyRecords, removeStudyRecord, STUDY_UPDATED_EVENT, type StudyRecord } from "@/lib/study";
 import { ReadingPlans } from "./ReadingPlans";
+import type { UiLang } from "@/lib/ui-copy";
 
 type Filter = "all" | "bookmarks" | "notes";
 type WorkspaceTab = "library" | "plans";
 
-export function StudyLibrary({ onBack }: { onBack: () => void }) {
+export function StudyLibrary({ onBack, uiLang }: { onBack: () => void; uiLang: UiLang }) {
+  const fr = uiLang === "fr";
   const [records, setRecords] = useState<StudyRecord[]>([]);
   const [filter, setFilter] = useState<Filter>("all");
   const [workspaceTab, setWorkspaceTab] = useState<WorkspaceTab>("library");
@@ -39,18 +41,18 @@ export function StudyLibrary({ onBack }: { onBack: () => void }) {
     <section className="mx-auto w-full max-w-3xl space-y-6 py-8">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">Personal workspace</p>
-          <h1 className="mt-1 font-serif text-3xl text-ink">My Bible study</h1>
-          <p className="mt-2 text-sm text-muted">Your saved passages, highlights and study notes on this device.</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">{fr ? "Espace personnel" : "Personal workspace"}</p>
+          <h1 className="mt-1 font-serif text-3xl text-ink">{fr ? "Mon étude biblique" : "My Bible study"}</h1>
+          <p className="mt-2 text-sm text-muted">{fr ? "Tes passages enregistrés, surlignages et notes d’étude sur cet appareil." : "Your saved passages, highlights and study notes on this device."}</p>
         </div>
         <button type="button" onClick={onBack} className="rounded-full border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-surface-2">
-          Back to Selah
+          {fr ? "Retour à Selah" : "Back to Selah"}
         </button>
       </div>
 
       <div className="flex gap-2 border-b border-line pb-3" role="tablist" aria-label="Personal workspace">
-        <button type="button" role="tab" aria-selected={workspaceTab === "library"} onClick={() => setWorkspaceTab("library")} className={`rounded-full px-4 py-2 text-sm font-medium ${workspaceTab === "library" ? "bg-accent text-accent-ink" : "text-muted hover:bg-surface-2"}`}>My Library</button>
-        <button type="button" role="tab" aria-selected={workspaceTab === "plans"} onClick={() => setWorkspaceTab("plans")} className={`rounded-full px-4 py-2 text-sm font-medium ${workspaceTab === "plans" ? "bg-accent text-accent-ink" : "text-muted hover:bg-surface-2"}`}>Reading Plans</button>
+        <button type="button" role="tab" aria-selected={workspaceTab === "library"} onClick={() => setWorkspaceTab("library")} className={`rounded-full px-4 py-2 text-sm font-medium ${workspaceTab === "library" ? "bg-accent text-accent-ink" : "text-muted hover:bg-surface-2"}`}>{fr ? "Ma bibliothèque" : "My Library"}</button>
+        <button type="button" role="tab" aria-selected={workspaceTab === "plans"} onClick={() => setWorkspaceTab("plans")} className={`rounded-full px-4 py-2 text-sm font-medium ${workspaceTab === "plans" ? "bg-accent text-accent-ink" : "text-muted hover:bg-surface-2"}`}>{fr ? "Plans de lecture" : "Reading Plans"}</button>
       </div>
 
       {workspaceTab === "plans" ? <ReadingPlans /> : (
@@ -75,12 +77,12 @@ export function StudyLibrary({ onBack }: { onBack: () => void }) {
 
       {visible.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-surface p-8 text-center">
-          <p className="font-serif text-xl text-ink">Your study library is waiting</p>
+          <p className="font-serif text-xl text-ink">{fr ? "Ta bibliothèque d’étude t’attend" : "Your study library is waiting"}</p>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            Save a passage, add a highlight or write a note. It will appear here so you can return to it later.
+            {fr ? "Enregistre un passage, ajoute un surlignage ou écris une note. Tu pourras le retrouver ici plus tard." : "Save a passage, add a highlight or write a note. It will appear here so you can return to it later."}
           </p>
           <button type="button" onClick={onBack} className="mt-5 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink">
-            Find a scripture
+            {fr ? "Trouver un passage" : "Find a scripture"}
           </button>
         </div>
       ) : (
@@ -90,14 +92,14 @@ export function StudyLibrary({ onBack }: { onBack: () => void }) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-semibold text-accent">{record.reference} <span className="font-normal text-muted">· {record.translation}</span></h2>
                 <div className="flex items-center gap-2 text-xs text-muted">
-                  {record.bookmarked && <span>★ Bookmarked</span>}
+                  {record.bookmarked && <span>★ {fr ? "En favori" : "Bookmarked"}</span>}
                   {record.highlight && <span className="rounded-full bg-surface-2 px-2 py-1 capitalize">{record.highlight} highlight</span>}
                 </div>
               </div>
               <blockquote className="mt-3 font-serif text-lg leading-relaxed text-ink">{record.text}</blockquote>
               {record.note.trim() && (
                 <div className="mt-4 rounded-xl bg-surface-2 p-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted">My note</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted">{fr ? "Ma note" : "My note"}</p>
                   <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-ink">{record.note}</p>
                 </div>
               )}
@@ -111,7 +113,7 @@ export function StudyLibrary({ onBack }: { onBack: () => void }) {
                   }}
                   className="rounded-full px-3 py-1.5 text-sm text-muted hover:bg-surface-2 hover:text-care"
                 >
-                  Remove from library
+                  {fr ? "Retirer de la bibliothèque" : "Remove from library"}
                 </button>
               </div>
             </article>
@@ -119,7 +121,7 @@ export function StudyLibrary({ onBack }: { onBack: () => void }) {
         </div>
       )}
       <p className="text-xs leading-relaxed text-muted">
-        This library is stored in this browser on this device. It is not yet synced to an account or backed up online.
+        {fr ? "Cette bibliothèque est enregistrée dans ce navigateur et sur cet appareil. Elle n’est pas encore synchronisée avec un compte ni sauvegardée en ligne." : "This library is stored in this browser on this device. It is not yet synced to an account or backed up online."}
       </p>
       )}
     </section>
