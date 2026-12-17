@@ -441,7 +441,7 @@ function EntryView({
       {!urgent && e.mode === "scripture" && e.passages.length > 0 && (
         <div className="space-y-3">
           {e.passages.map((p) => (
-            <PassageCard key={p.key} passage={p} speaker={speaker} />
+            <PassageCard key={p.key} passage={p} speaker={speaker} uiLang={uiLang} />
           ))}
         </div>
       )}
@@ -454,7 +454,7 @@ function EntryView({
               {e.title ?? (e.status === "streaming" ? "…" : copy.aWord)}
             </h2>
           </div>
-          <PassageCard passage={e.anchor} variant="anchor" />
+          <PassageCard passage={e.anchor} variant="anchor" uiLang={uiLang} />
           {audioFirst && e.status === "streaming" && (
             <p className="caret text-muted">{fr ? "Le prédicateur prépare ta parole" : copy.preacherPreparing}</p>
           )}
@@ -519,7 +519,7 @@ function EntryView({
               </summary>
               <div className="mt-3 space-y-3">
                 {e.passages.map((p) => (
-                  <PassageCard key={p.key} passage={p} speaker={speaker} />
+                  <PassageCard key={p.key} passage={p} speaker={speaker} uiLang={uiLang} />
                 ))}
               </div>
             </details>
