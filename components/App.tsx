@@ -7,6 +7,7 @@ import { useVoice, type Voice } from "@/lib/client/voice";
 import { useMusicBed } from "@/lib/client/music";
 import { CrisisCard, IconButton, PassageCard, SpeakButton, TeachingBody, passageSpeech, type Speaker } from "./Cards";
 import { Player } from "./Player";
+import { StudyLibrary } from "./StudyLibrary";
 import { CheckIcon, CopyIcon, Mark, MicIcon, MusicIcon, SendIcon, TranscriptIcon } from "./Icons";
 
 interface Entry {
@@ -51,6 +52,7 @@ export default function App() {
   const [translation, setTranslation] = useState<TranslationId>("KJV");
   const [input, setInput] = useState("");
   const [entries, setEntries] = useState<Entry[]>([]);
+  const [showStudyLibrary, setShowStudyLibrary] = useState(false);
   const busy = entries.some((e) => e.status === "loading" || e.status === "streaming");
   const abortRef = useRef<AbortController | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -233,6 +235,9 @@ export default function App() {
             <span className="font-serif text-xl tracking-tight">Selah</span>
           </div>
           <div className="flex items-center gap-2">
+            <button type="button" onClick={() => setShowStudyLibrary((open) => !open)} aria-pressed={showStudyLibrary} className={`rounded-full border px-3 py-2 text-sm font-medium transition-colors ${showStudyLibrary ? "border-accent bg-accent-soft text-ink" : "border-line text-muted hover:text-ink"}`}>
+              My Study
+            </button>
             <div className="flex rounded-full border border-line bg-surface p-1 text-sm" role="tablist" aria-label="Mode">
               {(["preacher", "scripture"] as Mode[]).map((m) => (
                 <button
@@ -279,7 +284,9 @@ export default function App() {
       </header>
 
       <main className="relative mx-auto w-full max-w-3xl flex-1 px-4 pb-48">
-        {empty ? (
+        {showStudyLibrary ? (
+          <StudyLibrary onBack={() => setShowStudyLibrary(false)} />
+        ) : empty ? (
           <section className="pt-16 text-center sm:pt-24">
             <h1 className="font-serif text-4xl leading-tight tracking-tight sm:text-5xl">What&apos;s on your heart?</h1>
             <p className="mx-auto mt-4 max-w-md leading-relaxed text-muted">
