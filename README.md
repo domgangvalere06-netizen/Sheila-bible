@@ -45,8 +45,9 @@ The `feature/personal-study-foundation` branch includes an early personal study 
 - Write personal study notes.
 - Browse saved passages in **My Study → My Library**.
 - Follow a 7-day prayer plan, a 30-day Gospel journey, or a 21-day spiritual-growth plan and track completed days.
+- Export study records and reading progress to a JSON backup, then import and merge that backup on another browser or device.
 
-**Storage limitation:** bookmarks, highlights, notes, and reading-plan progress are currently stored in the browser's local storage on the current device. They are not encrypted, backed up, or synchronized to an account. Do not use this prototype for highly sensitive journal entries. Account-based access controls and secure server-side storage must be designed before adding a private prayer journal or cross-device sync.
+**Storage limitation:** bookmarks, highlights, notes, and reading-plan progress are currently stored in the browser's local storage on the current device. They are not encrypted or automatically backed up, and they are not synchronized to an account. You can make a manual JSON backup from My Study; that file contains readable notes and must be kept private. Do not use this prototype for highly sensitive journal entries. Account-based access controls and secure server-side storage must be designed before adding a private prayer journal or cross-device sync.
 
 ## How it stays trustworthy
 
