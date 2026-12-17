@@ -30,8 +30,8 @@ create table if not exists public.reading_plan_progress (
   unique (user_id, plan_id),
   check (
     (plan_id = 'prayer-7' and completed_days <@ array[1,2,3,4,5,6,7]::integer[])
-    or (plan_id = 'gospel-30' and completed_days <@ array(select generate_series(1,30)))
-    or (plan_id = 'growth-21' and completed_days <@ array(select generate_series(1,21)))
+    or (plan_id = 'gospel-30' and completed_days <@ array[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30]::integer[])
+    or (plan_id = 'growth-21' and completed_days <@ array[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]::integer[])
   )
 );
 
