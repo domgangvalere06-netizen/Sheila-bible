@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { READING_PLANS, type ReadingPlan } from "@/lib/reading-plans";
 import type { UiLang } from "@/lib/ui-copy";
+import { READING_PROGRESS_UPDATED_EVENT } from "@/lib/study-backup";
 
 type Progress = Record<string, number[]>;
 
@@ -123,7 +124,16 @@ export function ReadingPlans({ uiLang = "en" }: { uiLang?: UiLang }) {
   const [progress, setProgress] = useState<Progress>({});
   const [selected, setSelected] = useState<string | null>(null);
 
-  useEffect(() => setProgress(loadProgress()), []);
+  useEffect(() => {
+    const refresh = () => setProgress(loadProgress());
+    refresh();
+    window.addEventListener(READING_PROGRESS_UPDATED_EVENT, refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener(READING_PROGRESS_UPDATED_EVENT, refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, []);
 
   const activePlanSource = READING_PLANS.find((plan) => plan.id === selected) ?? null;
   const activePlan = activePlanSource ? localizedPlan(activePlanSource, fr) : null;
