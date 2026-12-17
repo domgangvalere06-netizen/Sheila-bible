@@ -38,6 +38,14 @@ const SUGGESTIONS = [
   "Psalm 91",
 ];
 
+const FRENCH_SUGGESTIONS = [
+  "Je suis anxieux à propos de mes examens et je n’arrive pas à dormir",
+  "Parle-moi de Dieu qui combat mes batailles pendant que je reste en paix",
+  "J’attends depuis longtemps et rien ne semble avancer dans ma vie",
+  "J’ai encore échoué et je ne sais pas comment recommencer",
+  "Psaume 91",
+];
+
 const PREFS_KEY = "selah:prefs";
 
 function loadPrefs(): Partial<{ mode: Mode; style: StyleId; translation: TranslationId; uiLang: UiLang }> {
@@ -227,7 +235,7 @@ export default function App() {
     mic.start();
   };
 
-  const empty = entries.length === 0;
+  const empty = entries.length === 0;\n  const suggestions = uiLang === "fr" ? FRENCH_SUGGESTIONS : SUGGESTIONS;
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -247,7 +255,7 @@ export default function App() {
             <button type="button" onClick={() => setShowStudyLibrary((open) => !open)} aria-pressed={showStudyLibrary} className={`rounded-full border px-3 py-2 text-sm font-medium transition-colors ${showStudyLibrary ? "border-accent bg-accent-soft text-ink" : "border-line text-muted hover:text-ink"}`}>
               {copy.myStudy}
             </button>
-            <div className="flex rounded-full border border-line bg-surface p-1 text-sm" role="tablist" aria-label={copy.language}>
+            <div className="flex rounded-full border border-line bg-surface p-1 text-sm" role="tablist" aria-label={uiLang === "fr" ? "Mode d’utilisation" : "App mode"}>
               {(["preacher", "scripture"] as Mode[]).map((m) => (
                 <button
                   key={m}
@@ -303,7 +311,7 @@ export default function App() {
             </p>
             <DailyDevotional uiLang={uiLang} translation={translation} />
             <div className="mx-auto mt-8 flex max-w-xl flex-wrap justify-center gap-2">
-              {SUGGESTIONS.map((s) => (
+              {suggestions.map((s) => (
                 <button
                   key={s}
                   onClick={() => submit(s)}
@@ -340,7 +348,7 @@ export default function App() {
               onClick={toggleMic}
               disabled={!mic.supported}
               aria-label={mic.listening ? copy.stopListening : copy.speak}
-              title={mic.supported ? (mic.listening ? "Stop listening" : "Speak instead of typing") : "Voice input works in Chrome, Edge and Safari"}
+              title={mic.supported ? (mic.listening ? (uiLang === "fr" ? "Arrêter l’écoute" : "Stop listening") : (uiLang === "fr" ? "Parler au lieu d’écrire" : "Speak instead of typing")) : (uiLang === "fr" ? "La saisie vocale fonctionne dans Chrome, Edge et Safari" : "Voice input works in Chrome, Edge and Safari")}
               className={`grid h-11 w-11 shrink-0 place-items-center rounded-full transition-colors disabled:opacity-40 ${
                 mic.listening ? "listening bg-care text-white" : "bg-surface-2 text-ink hover:bg-accent-soft"
               }`}
