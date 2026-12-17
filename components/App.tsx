@@ -9,6 +9,7 @@ import { useMusicBed } from "@/lib/client/music";
 import { CrisisCard, IconButton, PassageCard, SpeakButton, TeachingBody, passageSpeech, type Speaker } from "./Cards";
 import { Player } from "./Player";
 import { StudyLibrary } from "./StudyLibrary";
+import { DailyDevotional } from "./DailyDevotional";
 import { CheckIcon, CopyIcon, Mark, MicIcon, MusicIcon, SendIcon, TranscriptIcon } from "./Icons";
 
 interface Entry {
@@ -300,6 +301,7 @@ export default function App() {
             <p className="mx-auto mt-4 max-w-md leading-relaxed text-muted">
               {copy.homeIntro}{mode === "preacher" ? copy.homeTeaching : "."}
             </p>
+            <DailyDevotional uiLang={uiLang} translation={translation} />
             <div className="mx-auto mt-8 flex max-w-xl flex-wrap justify-center gap-2">
               {SUGGESTIONS.map((s) => (
                 <button
