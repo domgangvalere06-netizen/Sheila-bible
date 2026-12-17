@@ -239,10 +239,10 @@ export default function App() {
             <Mark />
             <span className="font-serif text-xl tracking-tight">Selah</span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <div className="flex rounded-full border border-line bg-surface p-1 text-xs" aria-label={copy.language}>
-              <button type="button" aria-pressed={uiLang === "en"} onClick={() => setUiLang("en")} className="rounded-full px-2.5 py-1.5 font-medium">EN</button>
-              <button type="button" aria-pressed={uiLang === "fr"} onClick={() => setUiLang("fr")} className="rounded-full px-2.5 py-1.5 font-medium">FR</button>
+              <button type="button" aria-pressed={uiLang === "en"} onClick={() => setUiLang("en")} className={`rounded-full px-2.5 py-1.5 font-medium ${uiLang === "en" ? "bg-accent text-accent-ink" : "text-muted"}`}>EN</button>
+              <button type="button" aria-pressed={uiLang === "fr"} onClick={() => setUiLang("fr")} className={`rounded-full px-2.5 py-1.5 font-medium ${uiLang === "fr" ? "bg-accent text-accent-ink" : "text-muted"}`}>FR</button>
             </div>
             <button type="button" onClick={() => setShowStudyLibrary((open) => !open)} aria-pressed={showStudyLibrary} className={`rounded-full border px-3 py-2 text-sm font-medium transition-colors ${showStudyLibrary ? "border-accent bg-accent-soft text-ink" : "border-line text-muted hover:text-ink"}`}>
               {copy.myStudy}
@@ -285,7 +285,7 @@ export default function App() {
                   style === s.id ? "border-accent bg-accent-soft text-ink" : "border-line text-muted hover:text-ink"
                 }`}
               >
-                {s.label}
+                {uiLang === "fr" ? ({ deep: "Profond et révélateur", restoration: "Restauration", purpose: "Vision et Royaume", gentle: "Doux et encourageant" } as const)[s.id] : s.label}
               </button>
             ))}
           </div>
@@ -394,7 +394,7 @@ function EntryView({
   uiLang: UiLang;
 }) {
   const copy = UI_COPY[uiLang];
-  const fr = e.lang === "fr";
+  const fr = uiLang === "fr";
   const teachingId = `t-${e.id}`;
   // Start the keys in the same tap as the voice: browsers only allow sound after a user gesture.
   const preach = (id: string, text: string, lang?: Lang) => {
@@ -459,7 +459,7 @@ function EntryView({
           {e.status === "done" && e.teaching && (
             <div className="flex flex-wrap items-center gap-1 border-t border-line pt-3">
               {audioFirst ? (
-                <IconButton label={showTranscript ? (fr ? "Masquer le texte" : "Hide transcript") : fr ? "Voir le texte" : "Show transcript"} active={showTranscript} onClick={() => setShowTranscript((v) => !v)}>
+                <IconButton label={showTranscript ? (fr ? "Masquer le texte" : copy.hideTranscript) : fr ? "Afficher le texte" : copy.showTranscript} active={showTranscript} onClick={() => setShowTranscript((v) => !v)}>
                   <TranscriptIcon className="h-4 w-4" />
                   <span>{showTranscript ? (fr ? "Masquer le texte" : "Hide transcript") : fr ? "Voir le texte" : "Show transcript"}</span>
                 </IconButton>
@@ -470,7 +470,7 @@ function EntryView({
                   lang={e.lang}
                   {...speaker}
                   speak={preach}
-                  label={fr ? "Écouter cette parole" : "Listen to this word"}
+                  label={fr ? "Écouter cette parole" : copy.listenWord}
                 />
               )}
               <IconButton
@@ -483,10 +483,10 @@ function EntryView({
                 }}
               >
                 <MusicIcon className={`h-4 w-4 ${music.enabled ? "" : "opacity-40"}`} />
-                <span className={music.enabled ? "" : "line-through opacity-60"}>{fr ? "Musique" : "Keys"}</span>
+                <span className={music.enabled ? "" : "line-through opacity-60"}>{fr ? "Musique" : copy.music}</span>
               </IconButton>
               <IconButton
-                label="Copy teaching"
+                label={fr ? "Copier la méditation" : "Copy teaching"}
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(`${e.title ?? ""}\n\n${passageSpeech(e.anchor!)}\n\n${e.teaching}`.trim());
@@ -496,7 +496,7 @@ function EntryView({
                 }}
               >
                 {copied ? <CheckIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
-                <span>{e.lang === "fr" ? "Copier" : "Copy"}</span>
+                <span>{fr ? "Copier" : copy.copy}</span>
               </IconButton>
             </div>
           )}
@@ -505,9 +505,9 @@ function EntryView({
             <details className="group">
               <summary className="cursor-pointer list-none text-sm font-medium text-muted hover:text-ink">
                 <span className="group-open:hidden">
-                  {e.lang === "fr" ? "Autres passages" : "More scriptures for this"} ({e.passages.length}) ↓
+                  {fr ? "Autres passages" : copy.moreScriptures} ({e.passages.length}) ↓
                 </span>
-                <span className="hidden group-open:inline">{e.lang === "fr" ? "Masquer" : "Hide scriptures"} ↑</span>
+                <span className="hidden group-open:inline">{fr ? "Masquer" : copy.hideScriptures} ↑</span>
               </summary>
               <div className="mt-3 space-y-3">
                 {e.passages.map((p) => (
