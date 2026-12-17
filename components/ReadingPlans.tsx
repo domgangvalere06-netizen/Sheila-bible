@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { READING_PLANS, type ReadingPlan } from "@/lib/reading-plans";
 
 type Progress = Record<string, number[]>;
