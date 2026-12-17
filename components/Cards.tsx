@@ -1,5 +1,6 @@
 "use client";
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
+import { readStudyRecord, writeStudyRecord, type StudyRecord } from "@/lib/study";
 import type { CrisisResources, Lang, Passage, TranslationId } from "@/lib/types";
 import { TRANSLATIONS } from "@/lib/types";
 import { findReferences } from "@/lib/bible/reference";
@@ -55,12 +56,7 @@ export function SpeakButton(props: Speaker & { id: string; text: string; lang: L
       onClick={() => (on ? props.stop() : props.speak(props.id, props.text, props.lang))}
     >
       {on ? <StopIcon className="h-4 w-4" /> : <SpeakerIcon className="h-4 w-4" />}
-      <span>{loading ? (fr ? "Préparation de la voix…" : "Preparing voice…") : on ? (fr ? "Arrêter" : "Stop") : props.label ?? (fr ? "Écouter" : "Listen")}</span>
-    </IconButton>
-  );
-}
-
-export function PassageCard(props: {
+      <span>{loading ? (fr ? "Préparation de la voix…" : "Preparing voice…") : on ? (fr ? "Arrêexport function PassageCard(props: {
   passage: Passage;
   variant?: "anchor" | "plain";
   speaker?: Speaker;
@@ -69,13 +65,48 @@ export function PassageCard(props: {
   const { copied, copy } = useCopy();
   const borrowed = p.verses.some((v) => v.fromTranslation);
   const multi = p.verses.length > 1;
+  const [record, setRecord] = useState<StudyRecord>({
+    id: `${p.key}:${p.translation}`,
+    reference: p.reference,
+    translation: p.translation,
+    text: p.verses.map((v) => v.text).join(" "),
+    bookmarked: false,
+    highlight: "",
+    note: "",
+    updatedAt: 0,
+  });
+  const [studyOpen, setStudyOpen] = useState(false);
+
+  useEffect(() => {
+    setRecord(readStudyRecord(p.key, p.translation, {
+      id: `${p.key}:${p.translation}`,
+      reference: p.reference,
+      translation: p.translation,
+      text: p.verses.map((v) => v.text).join(" "),
+      bookmarked: false,
+      highlight: "",
+      note: "",
+      updatedAt: 0,
+    }));
+  }, [p.key, p.translation, p.reference, p.verses]);
+
+  const updateRecord = (patch: Partial<StudyRecord>) => {
+    setRecord((current) => {
+      const next = { ...current, ...patch, updatedAt: Date.now() };
+      writeStudyRecord(p.key, p.translation, next);
+      return next;
+    });
+  };
+
   return (
     <figure
       className={`rounded-2xl border p-5 ${
         variant === "anchor" ? "border-accent/40 bg-accent-soft/40" : "border-line bg-surface"
       }`}
     >
-      <blockquote className="font-serif text-[1.15rem] leading-relaxed text-ink">
+      <blockquote className={`rounded-lg font-serif text-[1.15rem] leading-relaxed text-ink ${
+        record.highlight ? `study-highlight-${record.highlight}` : ""
+      }`}>
         {p.verses.map((v) => (
           <Fragment key={v.verse}>
             {multi && <sup className="mr-1 font-sans text-[0.65rem] font-semibold text-accent">{v.verse}</sup>}
@@ -87,15 +118,49 @@ export function PassageCard(props: {
         <span className="text-sm font-semibold tracking-wide text-accent">
           {p.reference} <span className="font-normal text-muted">· {p.translation}</span>
         </span>
-        <span className="flex items-center gap-1">
+        <span className="flex flex-wrap items-center gap-1">
           {props.speaker && (
             <SpeakButton id={`p-${p.key}-${p.translation}`} text={passageSpeech(p)} lang={TRANSLATIONS[p.translation].lang} {...props.speaker} />
           )}
-          <IconButton label="Copy verse" onClick={() => copy(`"${p.verses.map((v) => v.text).join(" ")}" ${p.reference} (${p.translation})`)}>
+          <IconButton label={copied ? "Copied" : "Copy verse"} onClick={() => copy(`"${p.verses.map((v) => v.text).join(" ")}" ${p.reference} (${p.translation})`)}>
             {copied ? <CheckIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
+          </IconButton>
+          <IconButton label={record.bookmarked ? "Remove bookmark" : "Bookmark verse"} active={record.bookmarked} onClick={() => updateRecord({ bookmarked: !record.bookmarked })}>
+            <span aria-hidden="true">{record.bookmarked ? "★" : "☆"}</span>
+            <span>{record.bookmarked ? "Saved" : "Save"}</span>
+          </IconButton>
+          <IconButton label={studyOpen ? "Close study tools" : "Open study tools"} active={studyOpen} onClick={() => setStudyOpen((open) => !open)}>
+            <span aria-hidden="true">✎</span><span>Study</span>
           </IconButton>
         </span>
       </figcaption>
+      {studyOpen && (
+        <div className="mt-4 space-y-3 rounded-xl border border-line bg-surface-2 p-3">
+          <label className="block text-sm font-medium text-ink" htmlFor={`highlight-${p.key}`}>Highlight</label>
+          <select
+            id={`highlight-${p.key}`}
+            value={record.highlight}
+            onChange={(event) => updateRecord({ highlight: event.target.value as StudyRecord["highlight"] })}
+            className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink"
+          >
+            <option value="">No highlight</option>
+            <option value="yellow">Yellow · Important</option>
+            <option value="green">Green · Encouragement</option>
+            <option value="blue">Blue · Promise</option>
+            <option value="pink">Pink · Prayer</option>
+          </select>
+          <label className="block text-sm font-medium text-ink" htmlFor={`note-${p.key}`}>My study note</label>
+          <textarea
+            id={`note-${p.key}`}
+            value={record.note}
+            onChange={(event) => updateRecord({ note: event.target.value })}
+            rows={3}
+            placeholder="Write what this passage means to you…"
+            className="w-full resize-y rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-accent"
+          />
+          <p className="text-xs text-muted">Your bookmark, highlight and note are saved on this device only.</p>
+        </div>
+      )}
       {p.reason && <p className="mt-2 text-sm leading-relaxed text-muted">{p.reason}</p>}
       {borrowed && (
         <p className="mt-2 text-xs text-muted">
