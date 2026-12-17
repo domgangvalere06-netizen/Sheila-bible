@@ -23,6 +23,12 @@ Use Supabase Auth for identity and PostgreSQL for account-owned records, accesse
 
 The app should use a small data-access layer so UI components do not call database tables directly.
 
+## 2.1 Initial database migration
+
+A starter SQL migration is tracked at `supabase/migrations/0001_study_storage.sql`. It defines account-owned study records and reading-plan progress, enables RLS, and restricts each authenticated user to rows where `user_id = auth.uid()`.
+
+This migration has not been applied to a live Supabase project. Before applying it, review the schema against the selected Supabase project, test the policies with at least two separate test accounts, and confirm backups and deletion behavior. It does not create authentication screens, sessions, API routes, or cloud sync.
+
 ## 3. Data ownership model
 
 Every user-owned record has a generated ID, user_id, created_at and updated_at.
