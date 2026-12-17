@@ -189,7 +189,8 @@ export function ReadingPlans({ uiLang = "en" }: { uiLang?: UiLang }) {
         <p className="mt-1 text-sm text-muted">{fr ? "Choisis un parcours guidé et suis les jours que tu termines." : "Choose a guided journey and track the days you complete."}</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        {READING_PLANS.map((sourcePlan) => {\n          const plan = localizedPlan(sourcePlan, fr);
+        {READING_PLANS.map((sourcePlan) => {
+          const plan = localizedPlan(sourcePlan, fr);
           const completed = completedFor(plan).length;
           const percent = Math.round((completed / plan.duration) * 100);
           return (
